@@ -21,4 +21,7 @@ if [ -n "${REDIS_PASSWORD_FILE:-}" ]; then
   REDIS_URL="redis://:${redis_pass}@${REDIS_HOST:-redis}:${REDIS_PORT:-6379}"
   export REDIS_URL
 fi
+if [ "$(id -u)" = "0" ]; then
+  exec su-exec node "$@"
+fi
 exec "$@"

@@ -12,8 +12,8 @@ COPY --from=deps --chown=node:node /app/node_modules ./node_modules
 COPY --chown=node:node services/notification-service/package.json ./
 COPY --chown=node:node services/notification-service/src ./src
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
-RUN chmod 0555 /usr/local/bin/entrypoint.sh
-USER node
+# hadolint ignore=DL3018
+RUN apk add --no-cache su-exec && chmod 0555 /usr/local/bin/entrypoint.sh
 EXPOSE 3004
 HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=3 \
   CMD ["node", "-e", "fetch('http://127.0.0.1:' + (process.env.PORT || 3004) + '/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
