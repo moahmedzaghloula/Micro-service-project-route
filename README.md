@@ -32,10 +32,10 @@ Events on the `events` stream: `user.registered`, `order.created`, `order.cancel
 ## Run with Docker (recommended)
 
 ```bash
-cp .env.example .env        # change secrets for anything non-local
+./scripts/generate-secrets.sh
 docker compose up --build
 ```
-Open **http://localhost:8080**. Admin demo account: `admin@shop.local` / `admin123`.
+Open **http://localhost:8080**. Admin account: `admin@shop.local`, password in the generated `secrets/admin_password.txt` file.
 
 Only the gateway is exposed. To run the tests against the compose stack, also expose Postgres/Redis
 (e.g. a `docker-compose.override.yml` mapping `5432:5432` and `6379:6379`) then:

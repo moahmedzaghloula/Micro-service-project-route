@@ -3,7 +3,7 @@
 // database and the cache directly to prove the data really landed where expected.
 //
 //   GATEWAY_URL=http://localhost:8080 REDIS_URL=redis://localhost:6379 \
-//   DATABASE_BASE_URL=postgres://app:app_password@localhost:5432 node --test e2e.test.js
+//   DATABASE_BASE_URL=postgres://app:<password>@localhost:5432 node --test e2e.test.js
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
@@ -11,7 +11,13 @@ const Redis = require('ioredis');
 const { Client } = require('pg');
 
 const GW = process.env.GATEWAY_URL || 'http://localhost:8080';
-const ADMIN = { email: process.env.ADMIN_EMAIL || 'admin@shop.local', password: process.env.ADMIN_PASSWORD || 'admin123' };
+const fs = require('node:fs');
+const path = require('node:path');
+const adminPasswordFile = path.join(__dirname, '..', 'secrets', 'admin_password.txt');
+const ADMIN = {
+  email: process.env.ADMIN_EMAIL || 'admin@shop.local',
+  password: process.env.ADMIN_PASSWORD || fs.readFileSync(adminPasswordFile, 'utf8').trim(),
+};
 const DIRECT = { product: process.env.PRODUCT_DIRECT_URL || 'http://localhost:3002' };
 
 let redis;

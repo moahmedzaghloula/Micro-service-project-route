@@ -39,9 +39,11 @@ redis-server --port "$REDIS_PORT" --save "" --appendonly no --daemonize yes --lo
 
 # --- Services ---
 export REDIS_URL="redis://127.0.0.1:$REDIS_PORT"
-export JWT_SECRET=${JWT_SECRET:-local-dev-jwt-secret}
-export INTERNAL_TOKEN=${INTERNAL_TOKEN:-local-dev-internal-token}
-export ADMIN_EMAIL=${ADMIN_EMAIL:-admin@shop.local} ADMIN_PASSWORD=${ADMIN_PASSWORD:-admin123}
+./scripts/generate-secrets.sh >/dev/null
+export JWT_SECRET=${JWT_SECRET:-$(cat secrets/jwt_secret.txt)}
+export INTERNAL_TOKEN=${INTERNAL_TOKEN:-$(cat secrets/internal_token.txt)}
+export ADMIN_EMAIL=${ADMIN_EMAIL:-admin@shop.local}
+export ADMIN_PASSWORD=${ADMIN_PASSWORD:-$(cat secrets/admin_password.txt)}
 PG="postgres://app@127.0.0.1:$PG_PORT"
 
 for d in services/*/ tests/; do [ -d "$d/node_modules" ] || (cd "$d" && npm install --silent --no-audit --no-fund); done

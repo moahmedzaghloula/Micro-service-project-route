@@ -5,7 +5,13 @@ const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 
+const fs = require('node:fs');
+const path = require('node:path');
 const GW = process.env.GATEWAY_URL || 'http://localhost:8080';
+const ADMIN = {
+  email: process.env.ADMIN_EMAIL || 'admin@shop.local',
+  password: process.env.ADMIN_PASSWORD || fs.readFileSync(path.join(__dirname, '..', 'secrets', 'admin_password.txt'), 'utf8').trim(),
+};
 const SHOTS = process.env.SCREENSHOT_DIR;
 let browser;
 let page;
@@ -95,8 +101,8 @@ test('customer journey: register → shop → order → notifications → cancel
 });
 
 test('admin journey: add product → visible in shop', async () => {
-  await page.fill('input[name=email]', 'admin@shop.local');
-  await page.fill('input[name=password]', 'admin123');
+  await page.fill('input[name=email]', ADMIN.email);
+  await page.fill('input[name=password]', ADMIN.password);
   await page.click('#authSubmit');
   await page.waitForSelector('#adminTab:not([hidden])');
   await page.click('#adminTab');
