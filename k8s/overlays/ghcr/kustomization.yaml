@@ -1,0 +1,40 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../
+images:
+  - name: microshop/gateway
+    newName: ghcr.io/moahmedzaghloula/microshop-gateway
+    newTag: "2f7c8a1c31a417eee6c2bcd4a947080694ed6816"
+  - name: microshop/user-service
+    newName: ghcr.io/moahmedzaghloula/microshop-user-service
+    newTag: "2f7c8a1c31a417eee6c2bcd4a947080694ed6816"
+  - name: microshop/product-service
+    newName: ghcr.io/moahmedzaghloula/microshop-product-service
+    newTag: "2f7c8a1c31a417eee6c2bcd4a947080694ed6816"
+  - name: microshop/order-service
+    newName: ghcr.io/moahmedzaghloula/microshop-order-service
+    newTag: "2f7c8a1c31a417eee6c2bcd4a947080694ed6816"
+  - name: microshop/notification-service
+    newName: ghcr.io/moahmedzaghloula/microshop-notification-service
+    newTag: "2f7c8a1c31a417eee6c2bcd4a947080694ed6816"
+patches:
+  - target:
+      kind: ServiceAccount
+      name: microshop
+      namespace: microshop
+    patch: |-
+      apiVersion: v1
+      kind: ServiceAccount
+      metadata:
+        name: microshop
+        namespace: microshop
+      imagePullSecrets:
+        - name: ghcr-pull-secret
+  - target:
+      kind: Deployment
+      labelSelector: "app.kubernetes.io/name in (gateway,user-service,product-service,order-service,notification-service)"
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: Always
