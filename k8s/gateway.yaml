@@ -13,6 +13,7 @@ spec:
       labels: {app.kubernetes.io/name: gateway, app.kubernetes.io/part-of: microshop}
     spec:
       serviceAccountName: microshop
+      enableServiceLinks: false
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
@@ -27,6 +28,7 @@ spec:
           env:
             - {name: PORT, value: "8080"}
             - {name: REDIS_HOST, value: redis}
+            - {name: REDIS_PORT, value: "6379"}
             - {name: REDIS_PASSWORD_FILE, value: /run/secrets/redis_password}
             - {name: JWT_SECRET_FILE, value: /run/secrets/jwt_secret}
             - {name: INTERNAL_TOKEN_FILE, value: /run/secrets/internal_token}
