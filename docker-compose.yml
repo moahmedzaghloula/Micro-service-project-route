@@ -1,0 +1,243 @@
+name: microshop
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-hardening: &hardening
+  restart: unless-stopped
+  read_only: true
+  tmpfs:
+    - /tmp
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  mem_limit: 256m
+  cpus: 0.50
+  logging: *default-logging
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    secrets:
+      - postgres_password
+    networks:
+      - data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    mem_limit: 512m
+    cpus: 1.0
+    logging: *default-logging
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["sh", "-c", "exec redis-server --appendonly yes --requirepass \"$$(cat /run/secrets/redis_password)\""]
+    volumes:
+      - redis-data:/data
+    secrets:
+      - redis_password
+    networks:
+      - app
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$(cat /run/secrets/redis_password) redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    mem_limit: 256m
+    cpus: 0.50
+    logging: *default-logging
+
+  user-service:
+    <<: *hardening
+    image: ${USER_SERVICE_IMAGE:-microshop/user-service:local}
+    build:
+      context: .
+      dockerfile: services/user-service/Dockerfile
+    environment:
+      PORT: "3001"
+      DATABASE_HOST: postgres
+      DATABASE_USER: app
+      DATABASE_NAME: users_db
+      DATABASE_PASSWORD_FILE: /run/secrets/postgres_password
+      REDIS_HOST: redis
+      REDIS_PASSWORD_FILE: /run/secrets/redis_password
+      JWT_SECRET_FILE: /run/secrets/jwt_secret
+      INTERNAL_TOKEN_FILE: /run/secrets/internal_token
+      ADMIN_EMAIL: admin@shop.local
+      ADMIN_PASSWORD_FILE: /run/secrets/admin_password
+    secrets:
+      - postgres_password
+      - redis_password
+      - jwt_secret
+      - internal_token
+      - admin_password
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - app
+      - data
+
+  product-service:
+    <<: *hardening
+    image: ${PRODUCT_SERVICE_IMAGE:-microshop/product-service:local}
+    build:
+      context: .
+      dockerfile: services/product-service/Dockerfile
+    environment:
+      PORT: "3002"
+      DATABASE_HOST: postgres
+      DATABASE_USER: app
+      DATABASE_NAME: products_db
+      DATABASE_PASSWORD_FILE: /run/secrets/postgres_password
+      REDIS_HOST: redis
+      REDIS_PASSWORD_FILE: /run/secrets/redis_password
+      INTERNAL_TOKEN_FILE: /run/secrets/internal_token
+    secrets:
+      - postgres_password
+      - redis_password
+      - internal_token
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - app
+      - data
+
+  order-service:
+    <<: *hardening
+    image: ${ORDER_SERVICE_IMAGE:-microshop/order-service:local}
+    build:
+      context: .
+      dockerfile: services/order-service/Dockerfile
+    environment:
+      PORT: "3003"
+      DATABASE_HOST: postgres
+      DATABASE_USER: app
+      DATABASE_NAME: orders_db
+      DATABASE_PASSWORD_FILE: /run/secrets/postgres_password
+      REDIS_HOST: redis
+      REDIS_PASSWORD_FILE: /run/secrets/redis_password
+      INTERNAL_TOKEN_FILE: /run/secrets/internal_token
+      PRODUCT_SERVICE_URL: http://product-service:3002
+    secrets:
+      - postgres_password
+      - redis_password
+      - internal_token
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      product-service:
+        condition: service_healthy
+    networks:
+      - app
+      - data
+
+  notification-service:
+    <<: *hardening
+    image: ${NOTIFICATION_SERVICE_IMAGE:-microshop/notification-service:local}
+    build:
+      context: .
+      dockerfile: services/notification-service/Dockerfile
+    environment:
+      PORT: "3004"
+      DATABASE_HOST: postgres
+      DATABASE_USER: app
+      DATABASE_NAME: notifications_db
+      DATABASE_PASSWORD_FILE: /run/secrets/postgres_password
+      REDIS_HOST: redis
+      REDIS_PASSWORD_FILE: /run/secrets/redis_password
+      INTERNAL_TOKEN_FILE: /run/secrets/internal_token
+    secrets:
+      - postgres_password
+      - redis_password
+      - internal_token
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - app
+      - data
+
+  gateway:
+    <<: *hardening
+    image: ${GATEWAY_IMAGE:-microshop/gateway:local}
+    build:
+      context: .
+      dockerfile: services/gateway/Dockerfile
+    environment:
+      PORT: "8080"
+      REDIS_HOST: redis
+      REDIS_PASSWORD_FILE: /run/secrets/redis_password
+      JWT_SECRET_FILE: /run/secrets/jwt_secret
+      INTERNAL_TOKEN_FILE: /run/secrets/internal_token
+      USER_SERVICE_URL: http://user-service:3001
+      PRODUCT_SERVICE_URL: http://product-service:3002
+      ORDER_SERVICE_URL: http://order-service:3003
+      NOTIFICATION_SERVICE_URL: http://notification-service:3004
+    secrets:
+      - redis_password
+      - jwt_secret
+      - internal_token
+    ports:
+      - "8080:8080"
+    depends_on:
+      redis:
+        condition: service_healthy
+      user-service:
+        condition: service_healthy
+      product-service:
+        condition: service_healthy
+      order-service:
+        condition: service_healthy
+      notification-service:
+        condition: service_healthy
+    networks:
+      - edge
+      - app
+
+secrets:
+  postgres_password:
+    file: ./secrets/postgres_password.txt
+  redis_password:
+    file: ./secrets/redis_password.txt
+  jwt_secret:
+    file: ./secrets/jwt_secret.txt
+  internal_token:
+    file: ./secrets/internal_token.txt
+  admin_password:
+    file: ./secrets/admin_password.txt
+
+volumes:
+  postgres-data:
+  redis-data:
+
+networks:
+  edge:
+  app:
+    internal: true
+  data:
+    internal: true

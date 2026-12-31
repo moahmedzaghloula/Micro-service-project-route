@@ -1,0 +1,23 @@
+# Test only: loopback ports so scripts/test.sh can verify DB/Redis directly.
+# The edge network is added here because Docker cannot publish ports from
+# an internal-only network. Never used by the normal `docker compose up`.
+services:
+  postgres:
+    ports:
+      - "127.0.0.1:5432:5432"
+    networks:
+      - data
+      - edge
+  redis:
+    ports:
+      - "127.0.0.1:6379:6379"
+    networks:
+      - app
+      - edge
+  product-service:
+    ports:
+      - "127.0.0.1:3002:3002"
+    networks:
+      - app
+      - data
+      - edge
