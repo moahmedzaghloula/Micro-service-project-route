@@ -1,0 +1,14 @@
+title = "Microshop gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Test-only fixture passwords, not real credentials"
+regexes = [
+  '''secret123''',
+  '''wrong-pass''',
+]
+paths = [
+  '''tests/e2e\.test\.js''',
+]

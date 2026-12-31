@@ -1,0 +1,244 @@
+name: CI/CD
+
+"on":
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Deploy to Kubernetes after a successful build
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-cd-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_OWNER: moahmedzaghloula
+
+jobs:
+  secret-scan:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  lint-and-validate:
+    name: Dockerfile and Kubernetes validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Hadolint
+        uses: hadolint/hadolint-action@v3.1.0
+        with:
+          dockerfile: services/gateway/Dockerfile
+          recursive: true
+          failure-threshold: warning
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+      - name: Install kubeconform
+        run: go install github.com/yannh/kubeconform/cmd/kubeconform@v0.6.7
+      - name: Validate Kubernetes manifests
+        run: |
+          kubectl kustomize k8s/ | "$HOME/go/bin/kubeconform" \
+            -strict -summary -kubernetes-version 1.31.0 -
+          kubectl kustomize deploy/ghcr/ | "$HOME/go/bin/kubeconform" \
+            -strict -summary -kubernetes-version 1.31.0 -
+
+  build-test-scan-push:
+    name: Build, test, scan and push
+    needs: [secret-scan, lint-and-validate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Generate ephemeral CI secrets
+        run: ./scripts/generate-secrets.sh
+
+      - name: Start stack with Docker Compose
+        run: |
+          docker compose -f docker-compose.yml -f docker-compose.test.yml up -d --build
+          for _ in $(seq 1 60); do
+            if curl -fsS http://localhost:8080/api/health; then
+              echo
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose -f docker-compose.yml -f docker-compose.test.yml ps
+          docker compose -f docker-compose.yml -f docker-compose.test.yml logs --tail=100
+          exit 1
+
+      - name: Run integration tests
+        run: ./scripts/test.sh
+
+      - name: Show Compose logs on failure
+        if: failure()
+        run: docker compose -f docker-compose.yml -f docker-compose.test.yml logs --tail=200
+
+      - name: Stop Compose stack
+        if: always()
+        run: docker compose -f docker-compose.yml -f docker-compose.test.yml down -v
+
+      - name: Build SHA-tagged images
+        run: |
+          for s in gateway user-service product-service order-service notification-service; do
+            docker build \
+              --label "org.opencontainers.image.source=https://github.com/${{ github.repository }}" \
+              --label "org.opencontainers.image.revision=${{ github.sha }}" \
+              -f "services/$s/Dockerfile" \
+              -t "$REGISTRY/$IMAGE_OWNER/microshop-$s:${{ github.sha }}" .
+          done
+
+      - name: Trivy filesystem and dependency scan
+        run: |
+          mkdir -p security-reports sbom
+          docker run --rm \
+            -v "$PWD:/work" -w /work \
+            aquasec/trivy:0.58.2 fs \
+            --scanners vuln \
+            --severity HIGH,CRITICAL \
+            --ignore-unfixed \
+            --exit-code 1 \
+            --skip-dirs node_modules \
+            --format table \
+            --output security-reports/trivy-filesystem.txt \
+            .
+          cat security-reports/trivy-filesystem.txt
+
+      - name: Trivy image scans (fail on fixable HIGH/CRITICAL)
+        run: |
+          set -o pipefail
+          for s in gateway user-service product-service order-service notification-service; do
+            echo "Scanning microshop-$s"
+            docker run --rm \
+              -v /var/run/docker.sock:/var/run/docker.sock \
+              -v "$PWD/security-reports:/reports" \
+              aquasec/trivy:0.58.2 image \
+              --severity HIGH,CRITICAL \
+              --ignore-unfixed \
+              --exit-code 1 \
+              --format table \
+              --output "/reports/trivy-$s.txt" \
+              "$REGISTRY/$IMAGE_OWNER/microshop-$s:${{ github.sha }}"
+            cat "security-reports/trivy-$s.txt"
+          done
+
+      - name: Generate SBOMs
+        run: |
+          for s in gateway user-service product-service order-service notification-service; do
+            docker run --rm \
+              -v /var/run/docker.sock:/var/run/docker.sock \
+              -v "$PWD/sbom:/sbom" \
+              anchore/syft:v1.18.1 \
+              "$REGISTRY/$IMAGE_OWNER/microshop-$s:${{ github.sha }}" \
+              -o "spdx-json=/sbom/microshop-$s.spdx.json"
+          done
+
+      - name: Upload security reports and SBOMs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-reports-${{ github.sha }}
+          path: |
+            security-reports/
+            sbom/
+          if-no-files-found: ignore
+
+      - name: Log in to GHCR
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push images to GHCR
+        if: github.event_name != 'pull_request'
+        run: |
+          for s in gateway user-service product-service order-service notification-service; do
+            docker push "$REGISTRY/$IMAGE_OWNER/microshop-$s:${{ github.sha }}"
+          done
+
+      - name: Install cosign
+        if: github.event_name != 'pull_request'
+        uses: sigstore/cosign-installer@v3
+
+      - name: Sign images with cosign
+        if: github.event_name != 'pull_request'
+        run: |
+          for s in gateway user-service product-service order-service notification-service; do
+            cosign sign --yes "$REGISTRY/$IMAGE_OWNER/microshop-$s:${{ github.sha }}"
+          done
+
+  deploy:
+    name: Deploy to Kubernetes
+    needs: build-test-scan-push
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    permissions:
+      contents: read
+    env:
+      KUBE_CONFIG_B64: ${{ secrets.KUBE_CONFIG }}
+      GHCR_TOKEN: ${{ secrets.GHCR_TOKEN }}
+      POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+      REDIS_PASSWORD: ${{ secrets.REDIS_PASSWORD }}
+      JWT_SECRET: ${{ secrets.JWT_SECRET }}
+      INTERNAL_TOKEN: ${{ secrets.INTERNAL_TOKEN }}
+      ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure kubectl
+        run: |
+          mkdir -p "$HOME/.kube"
+          printf '%s' "$KUBE_CONFIG_B64" | base64 -d > "$HOME/.kube/config"
+          chmod 600 "$HOME/.kube/config"
+          kubectl cluster-info
+      - name: Create namespace and secrets
+        run: |
+          kubectl create namespace microshop --dry-run=client -o yaml | kubectl apply -f -
+          kubectl -n microshop create secret generic microshop-secrets \
+            --from-literal=postgres_password.txt="$POSTGRES_PASSWORD" \
+            --from-literal=redis_password.txt="$REDIS_PASSWORD" \
+            --from-literal=jwt_secret.txt="$JWT_SECRET" \
+            --from-literal=internal_token.txt="$INTERNAL_TOKEN" \
+            --from-literal=admin_password.txt="$ADMIN_PASSWORD" \
+            --dry-run=client -o yaml | kubectl apply -f -
+          kubectl -n microshop create secret docker-registry ghcr-pull-secret \
+            --docker-server=ghcr.io \
+            --docker-username="${{ github.actor }}" \
+            --docker-password="$GHCR_TOKEN" \
+            --dry-run=client -o yaml | kubectl apply -f -
+      - name: Deploy SHA-tagged GHCR images
+        run: |
+          sed -i -E "s/newTag: \".*\"/newTag: \"${{ github.sha }}\"/" deploy/ghcr/kustomization.yaml
+          kubectl apply -k deploy/ghcr/
+          for d in gateway user-service product-service order-service notification-service postgres redis; do
+            kubectl -n microshop rollout status "deployment/$d" --timeout=300s
+          done
+          kubectl -n microshop get pods,svc,ingress
