@@ -13,10 +13,11 @@ const { Client } = require('pg');
 const GW = process.env.GATEWAY_URL || 'http://localhost:8080';
 const fs = require('node:fs');
 const path = require('node:path');
-const adminPasswordFile = path.join(__dirname, '..', 'secrets', 'admin_password.txt');
+const readSecret = (name) =>
+  fs.readFileSync(path.join(__dirname, '..', 'secrets', name), 'utf8').trim();
 const ADMIN = {
   email: process.env.ADMIN_EMAIL || 'admin@shop.local',
-  password: process.env.ADMIN_PASSWORD || fs.readFileSync(adminPasswordFile, 'utf8').trim(),
+  password: process.env.ADMIN_PASSWORD || readSecret('admin_password.txt'),
 };
 const DIRECT = { product: process.env.PRODUCT_DIRECT_URL || 'http://localhost:3002' };
 
@@ -63,8 +64,8 @@ async function register(name = 'Tester') {
 const productStock = async (id) => (await api(`/products/${id}`)).data.stock;
 
 before(async () => {
-  redis = new Redis(process.env.REDIS_URL || 'redis://localhost:6379');
-  const base = process.env.DATABASE_BASE_URL || 'postgres://app:app_password@localhost:5432';
+  redis = new Redis(process.env.REDIS_URL || `redis://:${readSecret('redis_password.txt')}@127.0.0.1:6379`);
+  const base = process.env.DATABASE_BASE_URL || `postgres://app:${readSecret('postgres_password.txt')}@127.0.0.1:5432`;
   for (const name of ['users', 'products', 'orders', 'notifications']) {
     dbs[name] = new Client({ connectionString: `${base}/${name}_db` });
     await dbs[name].connect();
