@@ -1,0 +1,10 @@
+secrets/
+.env
+.env.*
+!.env.example
+**/node_modules/
+.local-run/
+coverage/
+*.log
+kubeconfig
+*.kubeconfig

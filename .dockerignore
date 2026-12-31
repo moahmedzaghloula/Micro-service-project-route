@@ -1,0 +1,11 @@
+.git
+.github
+secrets
+.env
+.env.*
+**/node_modules
+.local-run
+tests
+docs
+k8s
+*.md
