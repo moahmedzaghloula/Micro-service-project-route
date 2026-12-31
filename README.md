@@ -92,3 +92,7 @@ tests/               e2e.test.js · ui.test.js
 
 Each service ships its own copy of `shared/lib` so it can be built and deployed independently.
 Edit `shared/lib/*` then run `./scripts/sync-shared.sh`.
+
+## DevOps documentation
+
+Docker, Kubernetes, secrets, private registry, CI/CD and security are documented in [docs/DOCUMENTATION.md](docs/DOCUMENTATION.md), with proof logs in `docs/evidence/`.

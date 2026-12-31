@@ -5,19 +5,19 @@ resources:
 images:
   - name: microshop/gateway
     newName: ghcr.io/moahmedzaghloula/microshop-gateway
-    newTag: "2f7c8a1c31a417eee6c2bcd4a947080694ed6816"
+    newTag: "be1fd5c87bd625fa0448bedcff4a2e820543c057"
   - name: microshop/user-service
     newName: ghcr.io/moahmedzaghloula/microshop-user-service
-    newTag: "2f7c8a1c31a417eee6c2bcd4a947080694ed6816"
+    newTag: "be1fd5c87bd625fa0448bedcff4a2e820543c057"
   - name: microshop/product-service
     newName: ghcr.io/moahmedzaghloula/microshop-product-service
-    newTag: "2f7c8a1c31a417eee6c2bcd4a947080694ed6816"
+    newTag: "be1fd5c87bd625fa0448bedcff4a2e820543c057"
   - name: microshop/order-service
     newName: ghcr.io/moahmedzaghloula/microshop-order-service
-    newTag: "2f7c8a1c31a417eee6c2bcd4a947080694ed6816"
+    newTag: "be1fd5c87bd625fa0448bedcff4a2e820543c057"
   - name: microshop/notification-service
     newName: ghcr.io/moahmedzaghloula/microshop-notification-service
-    newTag: "2f7c8a1c31a417eee6c2bcd4a947080694ed6816"
+    newTag: "be1fd5c87bd625fa0448bedcff4a2e820543c057"
 patches:
   - target:
       kind: ServiceAccount

@@ -1,0 +1,45 @@
+=== Trivy reports from CI artifact ===
+
+--- trivy-filesystem.txt ---
+
+--- trivy-gateway.txt ---
+
+ghcr.io/moahmedzaghloula/microshop-gateway:be1fd5c87bd625fa0448bedcff4a2e820543c057 (alpine 3.25.1)
+===================================================================================================
+Total: 0 (HIGH: 0, CRITICAL: 0)
+
+
+--- trivy-notification-service.txt ---
+
+ghcr.io/moahmedzaghloula/microshop-notification-service:be1fd5c87bd625fa0448bedcff4a2e820543c057 (alpine 3.25.1)
+================================================================================================================
+Total: 0 (HIGH: 0, CRITICAL: 0)
+
+
+--- trivy-order-service.txt ---
+
+ghcr.io/moahmedzaghloula/microshop-order-service:be1fd5c87bd625fa0448bedcff4a2e820543c057 (alpine 3.25.1)
+=========================================================================================================
+Total: 0 (HIGH: 0, CRITICAL: 0)
+
+
+--- trivy-product-service.txt ---
+
+ghcr.io/moahmedzaghloula/microshop-product-service:be1fd5c87bd625fa0448bedcff4a2e820543c057 (alpine 3.25.1)
+===========================================================================================================
+Total: 0 (HIGH: 0, CRITICAL: 0)
+
+
+--- trivy-user-service.txt ---
+
+ghcr.io/moahmedzaghloula/microshop-user-service:be1fd5c87bd625fa0448bedcff4a2e820543c057 (alpine 3.25.1)
+========================================================================================================
+Total: 0 (HIGH: 0, CRITICAL: 0)
+
+
+=== SBOM files ===
+microshop-gateway.spdx.json 311245 bytes
+microshop-notification-service.spdx.json 317356 bytes
+microshop-order-service.spdx.json 316439 bytes
+microshop-product-service.spdx.json 316701 bytes
+microshop-user-service.spdx.json 349824 bytes

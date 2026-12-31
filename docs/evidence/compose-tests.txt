@@ -1,0 +1,138 @@
+API + integration tests against http://localhost:8080
+TAP version 13
+# Subtest: every service reports healthy DB + cache through the gateway
+ok 1 - every service reports healthy DB + cache through the gateway
+  ---
+  duration_ms: 509.83888
+  type: 'test'
+  ...
+# Subtest: gateway serves the frontend (index, assets, SPA fallback)
+ok 2 - gateway serves the frontend (index, assets, SPA fallback)
+  ---
+  duration_ms: 103.118056
+  type: 'test'
+  ...
+# Subtest: services reject traffic that bypasses the gateway
+ok 3 - services reject traffic that bypasses the gateway
+  ---
+  duration_ms: 9.95933
+  type: 'test'
+  ...
+# Subtest: auth is enforced and identity headers cannot be spoofed
+ok 4 - auth is enforced and identity headers cannot be spoofed
+  ---
+  duration_ms: 90.921976
+  type: 'test'
+  ...
+# Subtest: internal service routes are not reachable from outside
+ok 5 - internal service routes are not reachable from outside
+  ---
+  duration_ms: 505.990652
+  type: 'test'
+  ...
+# Subtest: register validates input and rejects duplicates
+ok 6 - register validates input and rejects duplicates
+  ---
+  duration_ms: 430.121192
+  type: 'test'
+  ...
+# Subtest: login works, wrong password fails
+ok 7 - login works, wrong password fails
+  ---
+  duration_ms: 579.596299
+  type: 'test'
+  ...
+# Subtest: /users/me is cached in Redis and invalidated on update
+ok 8 - /users/me is cached in Redis and invalidated on update
+  ---
+  duration_ms: 51.289915
+  type: 'test'
+  ...
+# Subtest: admin-only endpoints are protected by role
+ok 9 - admin-only endpoints are protected by role
+  ---
+  duration_ms: 30.970217
+  type: 'test'
+  ...
+# Subtest: product catalogue is served from Postgres then from Redis
+ok 10 - product catalogue is served from Postgres then from Redis
+  ---
+  duration_ms: 199.232419
+  type: 'test'
+  ...
+# Subtest: admin creates a product; cache is invalidated; customers cannot
+ok 11 - admin creates a product; cache is invalidated; customers cannot
+  ---
+  duration_ms: 221.342606
+  type: 'test'
+  ...
+# Subtest: placing an order reserves stock, persists order, and refreshes caches
+ok 12 - placing an order reserves stock, persists order, and refreshes caches
+  ---
+  duration_ms: 501.708348
+  type: 'test'
+  ...
+# Subtest: order validation and insufficient stock (no partial reservation)
+ok 13 - order validation and insufficient stock (no partial reservation)
+  ---
+  duration_ms: 61.967648
+  type: 'test'
+  ...
+# Subtest: idempotency key prevents double orders on retry
+ok 14 - idempotency key prevents double orders on retry
+  ---
+  duration_ms: 175.299748
+  type: 'test'
+  ...
+# Subtest: users cannot see each other's orders
+ok 15 - users cannot see each other's orders
+  ---
+  duration_ms: 195.444459
+  type: 'test'
+  ...
+# Subtest: cancelling an order releases stock back to product-service
+ok 16 - cancelling an order releases stock back to product-service
+  ---
+  duration_ms: 135.013474
+  type: 'test'
+  ...
+# Subtest: concurrent orders never oversell
+ok 17 - concurrent orders never oversell
+  ---
+  duration_ms: 1305.608138
+  type: 'test'
+  ...
+# Subtest: events flow through Redis Streams into notifications
+ok 18 - events flow through Redis Streams into notifications
+  ---
+  duration_ms: 347.062839
+  type: 'test'
+  ...
+# Subtest: a user cannot mark someone else's notification as read
+ok 19 - a user cannot mark someone else's notification as read
+  ---
+  duration_ms: 223.641445
+  type: 'test'
+  ...
+# Subtest: logout revokes the token immediately (Redis blacklist)
+ok 20 - logout revokes the token immediately (Redis blacklist)
+  ---
+  duration_ms: 278.969857
+  type: 'test'
+  ...
+# Subtest: gateway applies Redis-backed rate limit headers
+ok 21 - gateway applies Redis-backed rate limit headers
+  ---
+  duration_ms: 14.519156
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7369.655966
+skipping browser tests (Playwright not installed)

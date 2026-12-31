@@ -1,0 +1,11 @@
+=== GHCR images ===
+pull OK ghcr.io/moahmedzaghloula/microshop-gateway:be1fd5c87bd625fa0448bedcff4a2e820543c057
+ghcr.io/moahmedzaghloula/microshop-gateway@sha256:431e29d2141a634e203457a00abb97064dc57f7d3e6c646db975a846132df05d
+pull OK ghcr.io/moahmedzaghloula/microshop-user-service:be1fd5c87bd625fa0448bedcff4a2e820543c057
+ghcr.io/moahmedzaghloula/microshop-user-service@sha256:62ab0f0aa0039017b8900262e854d9643fc675771b288cc95c91bcb285cc610b
+pull OK ghcr.io/moahmedzaghloula/microshop-product-service:be1fd5c87bd625fa0448bedcff4a2e820543c057
+ghcr.io/moahmedzaghloula/microshop-product-service@sha256:4eb1f6271f33fb728fcc28d8e38cb7a5ec4ff70f422951fbb31a431370893b5a
+pull OK ghcr.io/moahmedzaghloula/microshop-order-service:be1fd5c87bd625fa0448bedcff4a2e820543c057
+ghcr.io/moahmedzaghloula/microshop-order-service@sha256:cbe19e632ad0949526aafec9605aa287ecbf4576bcfe91ed399c0d34602cf416
+pull OK ghcr.io/moahmedzaghloula/microshop-notification-service:be1fd5c87bd625fa0448bedcff4a2e820543c057
+ghcr.io/moahmedzaghloula/microshop-notification-service@sha256:717085dbc6b84cf0731490d1a8dbfaee38dd9020144ebbac59f71d574e47a121

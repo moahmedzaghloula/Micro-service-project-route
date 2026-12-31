@@ -1,56 +1,65 @@
 === deployments ===
 NAME                   READY   UP-TO-DATE   AVAILABLE   AGE
-gateway                2/2     2            2           23m
-notification-service   2/2     2            2           23m
-order-service          2/2     2            2           23m
-postgres               1/1     1            1           7m6s
-product-service        2/2     2            2           23m
-redis                  1/1     1            1           23m
-user-service           2/2     2            2           23m
+gateway                2/2     2            2           115m
+notification-service   2/2     2            2           115m
+order-service          2/2     2            2           115m
+postgres               1/1     1            1           98m
+product-service        2/2     2            2           115m
+redis                  1/1     1            1           115m
+user-service           2/2     2            2           115m
 
 === pods ===
-NAME                                    READY   STATUS    RESTARTS        AGE
-gateway-5c7c9b68d-bm224                 1/1     Running   0               16m
-gateway-5c7c9b68d-m5fqj                 1/1     Running   0               16m
-notification-service-544595fd8f-jjmgh   1/1     Running   7 (7m24s ago)   16m
-notification-service-544595fd8f-sk7vb   1/1     Running   0               2m12s
-order-service-f589784f7-gz429           1/1     Running   7 (7m15s ago)   16m
-order-service-f589784f7-qvj52           1/1     Running   0               2m2s
-postgres-67657445cc-52x6x               1/1     Running   0               7m6s
-product-service-ffb898d95-8pv9h         1/1     Running   7 (7m12s ago)   16m
-product-service-ffb898d95-nzmlp         1/1     Running   0               111s
-redis-59f767cf7f-9d8cq                  1/1     Running   0               16m
-user-service-7fb4cffb4d-4d7gc           1/1     Running   0               88s
-user-service-7fb4cffb4d-bs7k6           1/1     Running   0               77s
+NAME                                   READY   STATUS    RESTARTS   AGE
+gateway-cfb8cf675-ct46v                1/1     Running   0          105s
+gateway-cfb8cf675-dgr9l                1/1     Running   0          2m31s
+notification-service-bfcb88454-46x87   1/1     Running   0          2m32s
+notification-service-bfcb88454-942kk   1/1     Running   0          99s
+order-service-5b6b8d9768-c2hp2         1/1     Running   0          119s
+order-service-5b6b8d9768-kjgsp         1/1     Running   0          2m32s
+postgres-67657445cc-52x6x              1/1     Running   0          98m
+product-service-7cc6b98dfd-g9prf       1/1     Running   0          80s
+product-service-7cc6b98dfd-q8nkh       1/1     Running   0          2m32s
+redis-59f767cf7f-9d8cq                 1/1     Running   0          107m
+user-service-64ddc5fd79-85tf6          1/1     Running   0          2m32s
+user-service-64ddc5fd79-gczrj          1/1     Running   0          2m15s
+
+=== images ===
+gateway ghcr.io/moahmedzaghloula/microshop-gateway:be1fd5c87bd625fa0448bedcff4a2e820543c057
+notification-service ghcr.io/moahmedzaghloula/microshop-notification-service:be1fd5c87bd625fa0448bedcff4a2e820543c057
+order-service ghcr.io/moahmedzaghloula/microshop-order-service:be1fd5c87bd625fa0448bedcff4a2e820543c057
+postgres postgres:16-alpine
+product-service ghcr.io/moahmedzaghloula/microshop-product-service:be1fd5c87bd625fa0448bedcff4a2e820543c057
+redis redis:7-alpine
+user-service ghcr.io/moahmedzaghloula/microshop-user-service:be1fd5c87bd625fa0448bedcff4a2e820543c057
 
 === services / ingress / hpa ===
 NAME                           TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
-service/gateway                ClusterIP   10.96.184.123   <none>        8080/TCP   23m
-service/notification-service   ClusterIP   10.96.109.129   <none>        3004/TCP   23m
-service/order-service          ClusterIP   10.96.230.93    <none>        3003/TCP   23m
-service/postgres               ClusterIP   10.96.219.101   <none>        5432/TCP   23m
-service/product-service        ClusterIP   10.96.235.28    <none>        3002/TCP   23m
-service/redis                  ClusterIP   10.96.84.103    <none>        6379/TCP   23m
-service/user-service           ClusterIP   10.96.13.41     <none>        3001/TCP   23m
+service/gateway                ClusterIP   10.96.184.123   <none>        8080/TCP   115m
+service/notification-service   ClusterIP   10.96.109.129   <none>        3004/TCP   115m
+service/order-service          ClusterIP   10.96.230.93    <none>        3003/TCP   115m
+service/postgres               ClusterIP   10.96.219.101   <none>        5432/TCP   115m
+service/product-service        ClusterIP   10.96.235.28    <none>        3002/TCP   115m
+service/redis                  ClusterIP   10.96.84.103    <none>        6379/TCP   115m
+service/user-service           ClusterIP   10.96.13.41     <none>        3001/TCP   115m
 
 NAME                                CLASS   HOSTS             ADDRESS   PORTS   AGE
-ingress.networking.k8s.io/gateway   nginx   microshop.local             80      23m
+ingress.networking.k8s.io/gateway   nginx   microshop.local             80      115m
 
 NAME                                                       REFERENCE                         TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
-horizontalpodautoscaler.autoscaling/gateway                Deployment/gateway                cpu: <unknown>/70%   2         5         2          23m
-horizontalpodautoscaler.autoscaling/notification-service   Deployment/notification-service   cpu: <unknown>/70%   2         5         2          23m
-horizontalpodautoscaler.autoscaling/order-service          Deployment/order-service          cpu: <unknown>/70%   2         5         2          23m
-horizontalpodautoscaler.autoscaling/product-service        Deployment/product-service        cpu: <unknown>/70%   2         5         2          23m
-horizontalpodautoscaler.autoscaling/user-service           Deployment/user-service           cpu: <unknown>/70%   2         5         2          23m
+horizontalpodautoscaler.autoscaling/gateway                Deployment/gateway                cpu: <unknown>/70%   2         5         2          115m
+horizontalpodautoscaler.autoscaling/notification-service   Deployment/notification-service   cpu: <unknown>/70%   2         5         2          115m
+horizontalpodautoscaler.autoscaling/order-service          Deployment/order-service          cpu: <unknown>/70%   2         5         2          115m
+horizontalpodautoscaler.autoscaling/product-service        Deployment/product-service        cpu: <unknown>/70%   2         5         2          115m
+horizontalpodautoscaler.autoscaling/user-service           Deployment/user-service           cpu: <unknown>/70%   2         5         2          115m
 
 === network policies ===
 NAME                   POD-SELECTOR                                  AGE
-allow-dns              <none>                                        23m
-default-deny           <none>                                        23m
-gateway                app.kubernetes.io/name=gateway                23m
-notification-service   app.kubernetes.io/name=notification-service   23m
-order-service          app.kubernetes.io/name=order-service          23m
-postgres               app.kubernetes.io/name=postgres               23m
-product-service        app.kubernetes.io/name=product-service        23m
-redis                  app.kubernetes.io/name=redis                  23m
-user-service           app.kubernetes.io/name=user-service           23m
+allow-dns              <none>                                        115m
+default-deny           <none>                                        115m
+gateway                app.kubernetes.io/name=gateway                115m
+notification-service   app.kubernetes.io/name=notification-service   115m
+order-service          app.kubernetes.io/name=order-service          115m
+postgres               app.kubernetes.io/name=postgres               115m
+product-service        app.kubernetes.io/name=product-service        115m
+redis                  app.kubernetes.io/name=redis                  115m
+user-service           app.kubernetes.io/name=user-service           115m

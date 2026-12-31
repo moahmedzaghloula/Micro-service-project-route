@@ -1,0 +1,21 @@
+=== docker compose ps ===
+NAME                               IMAGE                                  COMMAND                  SERVICE                CREATED          STATUS                            PORTS
+microshop-gateway-1                microshop/gateway:local                "/usr/local/bin/entr…"   gateway                26 seconds ago   Up 2 seconds (health: starting)   0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp
+microshop-notification-service-1   microshop/notification-service:local   "/usr/local/bin/entr…"   notification-service   27 seconds ago   Up 18 seconds (healthy)           3004/tcp
+microshop-order-service-1          microshop/order-service:local          "/usr/local/bin/entr…"   order-service          26 seconds ago   Up 9 seconds (healthy)            3003/tcp
+microshop-postgres-1               postgres:16-alpine                     "docker-entrypoint.s…"   postgres               30 seconds ago   Up 25 seconds (healthy)           127.0.0.1:5432->5432/tcp
+microshop-product-service-1        microshop/product-service:local        "/usr/local/bin/entr…"   product-service        27 seconds ago   Up 18 seconds (healthy)           127.0.0.1:3002->3002/tcp
+microshop-redis-1                  redis:7-alpine                         "docker-entrypoint.s…"   redis                  30 seconds ago   Up 25 seconds (healthy)           127.0.0.1:6379->6379/tcp
+microshop-user-service-1           microshop/user-service:local           "/usr/local/bin/entr…"   user-service           27 seconds ago   Up 18 seconds (healthy)           3001/tcp
+
+=== GET /api/health ===
+{"status":"ok","services":{"users":{"db":"up","redis":"up","status":"up"},"products":{"db":"up","redis":"up","status":"up"},"notifications":{"db":"up","redis":"up","consumer":"up","status":"up"},"orders":{"db":"up","redis":"up","status":"up"},"gateway":{"status":"up","redis":"up"}}}
+
+=== published ports (test override: loopback only except gateway) ===
+gateway 0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp
+notification-service 3004/tcp
+order-service 3003/tcp
+postgres 127.0.0.1:5432->5432/tcp
+product-service 127.0.0.1:3002->3002/tcp
+redis 127.0.0.1:6379->6379/tcp
+user-service 3001/tcp

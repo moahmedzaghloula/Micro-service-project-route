@@ -1,0 +1,49 @@
+=== GitHub Actions runs ===
+completed	success	Harden runtime images and fix Trivy findings	CI/CD	main	push	52973431184	3m56s	2026-12-31T13:43:29Z
+completed	success	Harden runtime images and fix Trivy findings	CodeQL	main	push	52973431136	1m4s	2026-12-31T13:30:28Z
+completed	success	Drop privileges after reading Compose secrets	CodeQL	main	push	52971413961	1m10s	2026-12-31T13:16:17Z
+completed	failure	Drop privileges after reading Compose secrets	CI/CD	main	push	52971413907	2m2s	2026-12-31T13:16:17Z
+completed	success	Add CI/CD pipeline with security scanning	CodeQL	main	push	52968004897	1m9s	2026-12-31T12:52:19Z
+
+=== CI/CD run 52973431184 ===
+
+✓ main CI/CD · 52973431184
+Triggered via push about 8 minutes ago
+
+JOBS
+✓ Build, test, scan and push in 3m48s (ID 164020968828)
+✓ Dockerfile and Kubernetes validation in 34s (ID 164020970038)
+✓ Secret scan (gitleaks) in 6s (ID 164020970662)
+- Deploy to Kubernetes in 0s (ID 164022819486)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4, docker/login-action@v3. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Build, test, scan and push: .github#2
+
+
+ARTIFACTS
+security-reports-be1fd5c87bd625fa0448bedcff4a2e820543c057
+security-reports-be1fd5c87bd625fa0448bedcff4a2e820543c057
+gitleaks-results.sarif
+
+For more information about a job, try: gh run view --job=<job-id>
+View this run on GitHub: https://github.com/moahmedzaghloula/Micro-service-project-route/actions/runs/52973431184
+
+=== CodeQL run 52973431136 ===
+
+✓ main CodeQL · 52973431136
+Triggered via push about 21 minutes ago
+
+JOBS
+✓ Analyze JavaScript in 56s (ID 164014752461)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, github/codeql-action/analyze@v3, github/codeql-action/autobuild@v3, github/codeql-action/init@v3. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Analyze JavaScript: .github#2
+
+! CodeQL Action v3 will be deprecated in December 2026. Please update all occurrences of the CodeQL Action in your workflow files to v4. For more information, see https://github.blog/changelog/2025-10-28-upcoming-deprecation-of-codeql-action-v3/
+Analyze JavaScript: .github#13
+
+
+For more information about the job, try: gh run view --job=164014752461
+View this run on GitHub: https://github.com/moahmedzaghloula/Micro-service-project-route/actions/runs/52973431136
