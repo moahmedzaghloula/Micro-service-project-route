@@ -1,0 +1,55 @@
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: gateway
+  namespace: microshop
+  labels: {app.kubernetes.io/name: gateway, app.kubernetes.io/part-of: microshop}
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: gateway}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: user-service
+  namespace: microshop
+  labels: {app.kubernetes.io/name: user-service, app.kubernetes.io/part-of: microshop}
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: user-service}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: product-service
+  namespace: microshop
+  labels: {app.kubernetes.io/name: product-service, app.kubernetes.io/part-of: microshop}
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: product-service}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: order-service
+  namespace: microshop
+  labels: {app.kubernetes.io/name: order-service, app.kubernetes.io/part-of: microshop}
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: order-service}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: notification-service
+  namespace: microshop
+  labels: {app.kubernetes.io/name: notification-service, app.kubernetes.io/part-of: microshop}
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: notification-service}

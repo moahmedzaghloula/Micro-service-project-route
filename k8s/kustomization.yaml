@@ -1,0 +1,25 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - postgres.yaml
+  - redis.yaml
+  - user-service.yaml
+  - product-service.yaml
+  - order-service.yaml
+  - notification-service.yaml
+  - gateway.yaml
+  - network-policies.yaml
+  - hpa.yaml
+  - pdb.yaml
+images:
+  - name: microshop/gateway
+    newTag: local
+  - name: microshop/user-service
+    newTag: local
+  - name: microshop/product-service
+    newTag: local
+  - name: microshop/order-service
+    newTag: local
+  - name: microshop/notification-service
+    newTag: local

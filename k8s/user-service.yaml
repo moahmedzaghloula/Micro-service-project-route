@@ -1,0 +1,79 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: user-service
+  namespace: microshop
+  labels: {app.kubernetes.io/name: user-service, app.kubernetes.io/part-of: microshop}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app.kubernetes.io/name: user-service}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: user-service, app.kubernetes.io/part-of: microshop}
+    spec:
+      serviceAccountName: microshop
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: user-service
+          image: microshop/user-service:local
+          imagePullPolicy: IfNotPresent
+          ports: [{name: http, containerPort: 3001}]
+          env:
+            - {name: PORT, value: "3001"}
+            - {name: DATABASE_HOST, value: postgres}
+            - {name: DATABASE_USER, value: app}
+            - {name: DATABASE_NAME, value: users_db}
+            - {name: DATABASE_PASSWORD_FILE, value: /run/secrets/postgres_password}
+            - {name: REDIS_HOST, value: redis}
+            - {name: REDIS_PASSWORD_FILE, value: /run/secrets/redis_password}
+            - {name: JWT_SECRET_FILE, value: /run/secrets/jwt_secret}
+            - {name: INTERNAL_TOKEN_FILE, value: /run/secrets/internal_token}
+            - {name: ADMIN_EMAIL, value: admin@shop.local}
+            - {name: ADMIN_PASSWORD_FILE, value: /run/secrets/admin_password}
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: secrets, mountPath: /run/secrets, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: secrets
+          secret:
+            secretName: microshop-secrets
+            defaultMode: 288
+            items:
+              - {key: postgres_password.txt, path: postgres_password}
+              - {key: redis_password.txt, path: redis_password}
+              - {key: jwt_secret.txt, path: jwt_secret}
+              - {key: internal_token.txt, path: internal_token}
+              - {key: admin_password.txt, path: admin_password}
+        - {name: tmp, emptyDir: {}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: user-service
+  namespace: microshop
+  labels: {app.kubernetes.io/name: user-service, app.kubernetes.io/part-of: microshop}
+spec:
+  type: ClusterIP
+  selector: {app.kubernetes.io/name: user-service}
+  ports: [{name: http, port: 3001, targetPort: http}]

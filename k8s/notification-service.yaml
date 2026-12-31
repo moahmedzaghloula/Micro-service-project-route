@@ -1,0 +1,74 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notification-service
+  namespace: microshop
+  labels: {app.kubernetes.io/name: notification-service, app.kubernetes.io/part-of: microshop}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app.kubernetes.io/name: notification-service}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: notification-service, app.kubernetes.io/part-of: microshop}
+    spec:
+      serviceAccountName: microshop
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: notification-service
+          image: microshop/notification-service:local
+          imagePullPolicy: IfNotPresent
+          ports: [{name: http, containerPort: 3004}]
+          env:
+            - {name: PORT, value: "3004"}
+            - {name: DATABASE_HOST, value: postgres}
+            - {name: DATABASE_USER, value: app}
+            - {name: DATABASE_NAME, value: notifications_db}
+            - {name: DATABASE_PASSWORD_FILE, value: /run/secrets/postgres_password}
+            - {name: REDIS_HOST, value: redis}
+            - {name: REDIS_PASSWORD_FILE, value: /run/secrets/redis_password}
+            - {name: INTERNAL_TOKEN_FILE, value: /run/secrets/internal_token}
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: secrets, mountPath: /run/secrets, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: secrets
+          secret:
+            secretName: microshop-secrets
+            defaultMode: 288
+            items:
+              - {key: postgres_password.txt, path: postgres_password}
+              - {key: redis_password.txt, path: redis_password}
+              - {key: internal_token.txt, path: internal_token}
+        - {name: tmp, emptyDir: {}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: notification-service
+  namespace: microshop
+  labels: {app.kubernetes.io/name: notification-service, app.kubernetes.io/part-of: microshop}
+spec:
+  type: ClusterIP
+  selector: {app.kubernetes.io/name: notification-service}
+  ports: [{name: http, port: 3004, targetPort: http}]
