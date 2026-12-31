@@ -13,7 +13,11 @@ COPY --chown=node:node services/user-service/package.json ./
 COPY --chown=node:node services/user-service/src ./src
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 # hadolint ignore=DL3018
-RUN apk add --no-cache su-exec && chmod 0555 /usr/local/bin/entrypoint.sh
+RUN apk --no-cache upgrade && apk add --no-cache su-exec \
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+      /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+      /opt/yarn* /usr/local/bin/yarn /usr/local/bin/yarnpkg \
+ && chmod 0555 /usr/local/bin/entrypoint.sh
 EXPOSE 3001
 HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=3 \
   CMD ["node", "-e", "fetch('http://127.0.0.1:' + (process.env.PORT || 3001) + '/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]

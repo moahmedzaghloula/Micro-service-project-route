@@ -131,7 +131,7 @@ jobs:
 
       - name: Trivy image scans (fail on fixable HIGH/CRITICAL)
         run: |
-          set -o pipefail
+          status=0
           for s in gateway user-service product-service order-service notification-service; do
             echo "Scanning microshop-$s"
             docker run --rm \
@@ -143,9 +143,10 @@ jobs:
               --exit-code 1 \
               --format table \
               --output "/reports/trivy-$s.txt" \
-              "$REGISTRY/$IMAGE_OWNER/microshop-$s:${{ github.sha }}"
+              "$REGISTRY/$IMAGE_OWNER/microshop-$s:${{ github.sha }}" || status=1
             cat "security-reports/trivy-$s.txt"
           done
+          exit "$status"
 
       - name: Generate SBOMs
         run: |
